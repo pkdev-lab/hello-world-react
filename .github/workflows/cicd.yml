@@ -1,54 +1,53 @@
 name: React CI-CD Pipeline
 
 on:
-    push:
-        branches: 
-            - main
+  push:
+    branches:
+      - main
 
-permissions: 
-    contents: read
+permissions:
+  contents: read
 
 jobs:
+  build-and-push:
+    name: Build and Push Docker Images
+    runs-on: ubuntu-latest
 
-    build-and-push:
-        name: Build and Push Docker Images
-        runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
 
-        steps:
-            - name: Checkout Code
-              uses: actions/checkout@v4
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@v3
 
-            - name: Setup Docker Buildx
-              uses: docker/setup-buildx-action@v3
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{vars.DOCKERHUB_USERNAME}}
+          password: ${{secrets.DOCKERHUB_TOKEN}}
 
-            - name: Login to Docker Hub
-              uses: docker/login-action@v3
-              with:
-                username: ${{vars.DOCKERHUB_USERNAME}}
-                password: ${{secrets.DOCKERHUB_TOKEN}}
+      - name: Build and Push Images
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ vars.DOCKERHUB_USERNAME }}/hello-world-react:${{ github.sha }}
+            ${{ vars.DOCKERHUB_USERNAME }}/hello-world-react:latest
 
-            - name: Build and Push Images
-              uses: docker/build-push-action@v6
-              with:
-                context: .
-                push: true
-                tags: |
-                    ${{ vars.DOCKERHUB_USERNAME }}/hello-world-react:${{ github.sha }}
-                    ${{ vars.DOCKERHUB_USERNAME }}/hello-world-react:latest
+  deploy:
+    name: Deploy to Local Kubernetes
+    needs: build-and-push
+    runs-on: [self-hosted, Windows, X64]
 
-    deploy:
-        name: Deploy to Local Kubernetes
-        needs: build-and-push
-        runs-on: [self-hosted, Windows, X64]
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
 
-        steps:
-            - name: Checkout Code
-              uses: actions/checkout@v4
-
-            - name: Deploy to Kubernetes
-              shell: cmd
-              run: |
-                kubectl set image deployment/hello-world hello-world=${{ vars.DOCKERHUB_USERNAME }}/hello-world-react:${{ github.sha }}
-                kubectl rollout status deployment/hello-world --timeout=180s
-                kubectl get deployments
-                kubectl get pods
+      - name: Deploy to Kubernetes
+        shell: cmd
+        run: |
+          kubectl set image deployment/hello-world hello-world=${{ vars.DOCKERHUB_USERNAME }}/hello-world-react:${{ github.sha }}
+          kubectl rollout status deployment/hello-world --timeout=180s
+          kubectl get deployments
+          kubectl get pods

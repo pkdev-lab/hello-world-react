@@ -24,7 +24,7 @@ spec:
           image: prashantkumar1911/hello-world-react:v1.0.1
           imagePullPolicy: Always
           ports:
-          - containerPort: 80
+            - containerPort: 80
 
           resources:
             requests:

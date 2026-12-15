@@ -25,6 +25,17 @@ dist-ssr/
 *.sln
 *.sw?
 
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# SonarQube
+.scannerwork/
+
+# Test coverage
+coverage/
 # Terraform
 .terraform/
 *.tfstate

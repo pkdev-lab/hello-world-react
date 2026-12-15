@@ -2,39 +2,39 @@ name: React Hello World CI
 
 # Events that trigger this workflow
 on:
-    push:
-        branches:
-            - main
+  push:
+    branches:
+      - main
 
-    pull_request: 
-        branches: 
-            - main
+  pull_request:
+    branches:
+      - main
 
 # Minimum Required Permissions
-permissions: 
-    contents: read
+permissions:
+  contents: read
 
 jobs:
-    build:
-        name: Build React Application
-        runs-on: ubuntu-latest
+  build:
+    name: Build React Application
+    runs-on: ubuntu-latest
 
-        steps:
-            # Step 1: Checkout Source code
-            - name: Checkout Repository
-              uses: actions/checkout@v4
-            
-            # Step 2: Setup Node.js
-            - name: Setup Node.js
-              uses: actions/setup-node@v4
-              with:
-                node-version: 22
-                cache: npm
+    steps:
+      # Step 1: Checkout Source code
+      - name: Checkout Repository
+        uses: actions/checkout@v4
 
-            # Step 3: Install Dependencies
-            - name: Install Dependencies
-              run: npm ci
+      # Step 2: Setup Node.js
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
 
-            # Step 4: Build React Application
-            - name: Build Application
-              run: npm run build
+      # Step 3: Install Dependencies
+      - name: Install Dependencies
+        run: npm ci
+
+      # Step 4: Build React Application
+      - name: Build Application
+        run: npm run build
